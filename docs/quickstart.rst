@@ -150,6 +150,15 @@ WordLists
 
 A :class:`WordList <textblob.WordList>` is just a Python list with additional methods.
 
+``animals.words`` below returns a ``WordList``; you don't need to import the
+class to use that property. To build one from words you already have:
+
+.. doctest::
+
+    >>> from textblob import WordList
+    >>> WordList(["cat", "dog"]).pluralize()
+    WordList(['cats', 'dogs'])
+
 .. doctest::
 
     >>> animals = TextBlob("cat dog octopus")
