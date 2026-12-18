@@ -416,6 +416,12 @@ is managed by the non-profit Python Software Foundation."""  # noqa: E501
         short = tb.TextBlob("Just a bundle of words")
         assert short.words == tb.WordList(["Just", "a", "bundle", "of", "words"])
 
+    def test_words_exclude_standalone_curly_quotes(self):
+        blob = tb.TextBlob("Romeo’s ‘rose’")
+        assert blob.tokens.count("’") == 2
+        assert blob.words == tb.WordList(["Romeo", "s", "rose"])
+        assert dict(blob.word_counts) == {"romeo": 1, "s": 1, "rose": 1}
+
     def test_words_includes_apostrophes_in_contractions(self):
         blob = tb.TextBlob("Let's test this.")
         assert blob.words == tb.WordList(["Let", "'s", "test", "this"])

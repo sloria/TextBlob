@@ -4,6 +4,7 @@
 """
 
 from itertools import chain
+from unicodedata import category
 
 import nltk
 
@@ -44,6 +45,7 @@ class WordTokenizer(BaseTokenizer):
                 word if word.startswith("'") else strip_punc(word, all=False)
                 for word in tokens
                 if strip_punc(word, all=False)
+                and not (len(word) == 1 and category(word).startswith("P"))
             ]
 
 
