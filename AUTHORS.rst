@@ -36,3 +36,4 @@ Contributors (chronological)
 - Karthikeyan Singaravelan `@tirkarthi <https://github.com/tirkarthi>`_
 - John Franey `@johnfraney <https://github.com/johnfraney>`_
 - rikka0612 `@ReinerBRO <https://github.com/ReinerBRO>`_
+- `@anticipate218 <https://github.com/anticipate218>`_
