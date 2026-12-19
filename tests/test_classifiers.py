@@ -1,5 +1,6 @@
 import os
 import unittest
+from io import StringIO
 from unittest import mock
 
 import nltk
@@ -324,6 +325,13 @@ class TestPositiveNaiveBayesClassifier(unittest.TestCase):
         ]
         accuracy = self.classifier.accuracy(test_set)
         assert isinstance(accuracy, float)
+
+    def test_accuracy_on_json_file(self):
+        data = StringIO(
+            '[{"text": "My team lost the game.", "label": true},'
+            ' {"text": "The cat is on the table.", "label": false}]'
+        )
+        assert self.classifier.accuracy(data, format="json") == 1.0
 
     def test_repr(self):
         assert (
