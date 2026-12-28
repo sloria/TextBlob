@@ -85,11 +85,10 @@ class StringlikeMixin:
         string of a single character. If a range is given, e.g. `blob[3:5]`,
         a new instance of the class is returned.
         """
-        if isinstance(index, int):
-            return self._strkey()[index]  # Just return a single character
-        else:
-            # Return a new blob object
-            return self.__class__(self._strkey()[index])
+        result = self._strkey()[index]
+        if isinstance(index, slice):
+            return self.__class__(result)
+        return result
 
     def find(self, sub, start=0, end=sys.maxsize):
         """Behaves like the built-in str.find() method. Returns an integer,
