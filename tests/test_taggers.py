@@ -4,6 +4,7 @@ import unittest
 import pytest
 
 import textblob.taggers
+from textblob._text import Entities, find_tags
 from textblob.base import BaseTagger
 
 HERE = os.path.abspath(os.path.dirname(__file__))
@@ -60,6 +61,37 @@ class TestNLTKTagger(unittest.TestCase):
             ("complicated", "VBN"),
             (".", "."),
         ]
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "http://example.com/path",
+        "https://example.com/path",
+        "https://sub.example.co.uk/a?b=c",
+        "user@example.com",
+        # Domain labels may be a single character long.
+        "user@a.com",
+        "a@b.co",
+        "user@x.io",
+        "user@sub.a.com",
+    ],
+)
+def test_entities_tag_urls_and_emails(token):
+    assert find_tags([token], entities=Entities()) == [[token, "NNP"]]
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "example",
+        "httpsx://example.com",
+        "user@example",
+        "user@.com",
+    ],
+)
+def test_entities_do_not_tag_non_entities(token):
+    assert find_tags([token], entities=Entities())[0][1] != "NNP"
 
 
 def test_cannot_instantiate_incomplete_tagger():
