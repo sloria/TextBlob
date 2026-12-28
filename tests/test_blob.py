@@ -663,6 +663,16 @@ is managed by the non-profit Python Software Foundation."""  # noqa: E501
         blob = tb.TextBlob(self.text)
         assert blob.index("Namespaces") == self.text.index("Namespaces")
 
+    @pytest.mark.numpy
+    def test_numpy_integer_index_returns_a_character(self):
+        import numpy as np
+
+        blob = tb.TextBlob("abc")
+        index = np.int64(-1)
+        assert isinstance(blob[index], str)
+        assert blob[index] == "c"
+        assert isinstance(blob[index:], tb.TextBlob)
+
     def test_sentences_after_concatenation(self):
         blob1 = tb.TextBlob("Beautiful is better than ugly. ")
         blob2 = tb.TextBlob("Explicit is better than implicit.")
