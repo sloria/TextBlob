@@ -22,6 +22,11 @@ class InflectTestCase(TestCase):
     def bus_pluralize_test(self):
         assert pluralize("bus") == "buses"
 
+    def test_singularize_preserves_prefix_and_case(self):
+        assert singularize("sugar cookies") == "sugar cookie"
+        assert singularize("Collies") == "Collie"
+        assert singularize("contact lenses") == "contact lens"
+
     def test_pluralize_lynx(self):
         assert pluralize("lynx") == "lynxes"
 

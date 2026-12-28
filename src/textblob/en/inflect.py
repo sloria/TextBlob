@@ -873,10 +873,10 @@ def singularize(word: str, pos=NOUN, custom: MutableMapping[str, str] | None = N
             return word
     for w in singular_ie:
         if lower.endswith(w + "s"):
-            return w
+            return word[:-1]
     for w in singular_s:
         if lower.endswith(w + "es"):
-            return w
+            return word[:-2]
     for w in list(singular_irregular.keys()):
         if lower.endswith(w):
             return re.sub("(?i)" + w + "$", singular_irregular[w], word)
