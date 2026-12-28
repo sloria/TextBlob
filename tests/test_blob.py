@@ -150,6 +150,17 @@ class WordListTest(TestCase):
         wl[2] = tb.Word("Python")
         assert wl[2] == tb.Word("Python")
 
+    def test_slice_assignment_wraps_strings(self):
+        words = tb.WordList(["cats", "dogs"])
+        words[:] = iter(["mice", "geese"])
+        assert words.singularize() == ["mouse", "goose"]
+
+    def test_extended_slice_assignment_preserves_non_strings(self):
+        words = tb.WordList(["cats", "dogs", "birds"])
+        words[::2] = ["mice", 4]
+        assert isinstance(words[0], tb.Word)
+        assert words == ["mice", "dogs", 4]
+
     def test_reverse(self):
         wl = tb.WordList(["head", "shoulders", "knees", "toes"])
         wl.reverse()

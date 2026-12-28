@@ -229,10 +229,11 @@ class WordList(list):
         """Places object at given index, replacing existing item. If the object
         is a string, inserts a :class:`Word <Word>` object.
         """
-        if isinstance(obj, basestring):
-            super().__setitem__(index, Word(obj))
-        else:
-            super().__setitem__(index, obj)
+        if isinstance(index, slice):
+            obj = [Word(item) if isinstance(item, basestring) else item for item in obj]
+        elif isinstance(obj, basestring):
+            obj = Word(obj)
+        super().__setitem__(index, obj)
 
     def count(self, strg, case_sensitive=False, *args, **kwargs):
         """Get the count of a word or phrase `s` within this WordList.
