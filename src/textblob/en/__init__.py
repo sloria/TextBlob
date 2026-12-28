@@ -50,16 +50,20 @@ class Parser(_Parser):
 class Sentiment(_Sentiment):
     def load(self, path=None):
         _Sentiment.load(self, path)
-        # Map "terrible" to adverb "terribly" (+1% accuracy)
+        # Map "terrible" to adverb "terribly" when the lexicon has no adverb.
         if not path:
-            for w, pos in list(dict.items(self)):
+            entries = list(dict.items(self))
+            adverbs = {word for word, scores in entries if "RB" in scores}
+            for w, pos in entries:
                 if "JJ" in pos:
                     if w.endswith("y"):
                         w = w[:-1] + "i"
                     if w.endswith("le"):
                         w = w[:-2]
-                    p, s, i = pos["JJ"]
-                    self.annotate(w + "ly", "RB", p, s, i)
+                    adverb = w + "ly"
+                    if adverb not in adverbs:
+                        p, s, i = pos["JJ"]
+                        self.annotate(adverb, "RB", p, s, i)
 
 
 lexicon = Lexicon(

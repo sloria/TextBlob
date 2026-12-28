@@ -1091,7 +1091,8 @@ class Sentiment(lazydict):
                     n = w
             else:
                 # Unknown word may be a negation ("not good").
-                if negation and w in self.negations:
+                is_negation = negation and w in self.negations
+                if is_negation:
                     n = w
                 # Unknown word. Retain negation across small words ("not a good").
                 elif n and len(w.strip("'")) > 1:
@@ -1105,8 +1106,8 @@ class Sentiment(lazydict):
                     a[-1]["w"].append(n)
                     a[-1]["n"] = -1
                     n = None
-                # Unknown word. Retain modifier across small words ("really is a good").
-                elif m and len(w) > 2:
+                # End an ordinary modifier at a negation or a longer unknown word.
+                elif m and (is_negation or len(w) > 2):
                     m = None
                 # Exclamation marks boost previous word.
                 if w == "!" and len(a) > 0:
