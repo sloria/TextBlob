@@ -5,6 +5,7 @@ Tests for the text processor.
 import json
 from datetime import datetime
 from unittest import TestCase
+from unittest.mock import call, patch
 
 import nltk
 import pytest
@@ -12,6 +13,7 @@ import pytest
 import textblob as tb
 import textblob.wordnet as wn
 from textblob.classifiers import NaiveBayesClassifier
+from textblob.en import suggest
 from textblob.np_extractors import ConllExtractor, FastNPExtractor
 from textblob.parsers import PatternParser
 from textblob.sentiments import NaiveBayesAnalyzer, PatternAnalyzer
@@ -794,6 +796,15 @@ is managed by the non-profit Python Software Foundation."""  # noqa: E501
             ("New", "NNP"),
             ("York", "NNP"),
         ]
+
+    def test_correct_reuses_exact_tokens_within_one_blob(self):
+        blob = tb.TextBlob("I havv,\ni havv!")
+        with patch("textblob.blob.suggest", wraps=suggest) as lookup:
+            assert blob.correct() == "I have,\ni have!"
+            assert lookup.call_args_list.count(call("havv")) == 1
+
+            assert tb.TextBlob("havv").correct() == "have"
+            assert lookup.call_args_list.count(call("havv")) == 2
 
     def test_correct(self):
         blob = tb.TextBlob("I havv bad speling.")

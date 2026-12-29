@@ -565,9 +565,13 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
         """
         # regex matches: word or punctuation or whitespace
         tokens = nltk.tokenize.regexp_tokenize(self.raw, r"\w+|[^\w\s]|\s")
-        corrected = (Word(w).correct() for w in tokens)
-        ret = "".join(corrected)
-        return self.__class__(ret)
+        # Correct each distinct spelling once, preserving case and whitespace.
+        corrections = {}
+        for i, token in enumerate(tokens):
+            if token not in corrections:
+                corrections[token] = Word(token).correct()
+            tokens[i] = corrections[token]
+        return self.__class__("".join(tokens))
 
     def _cmpkey(self):
         """Key used by ComparableMixin to implement all rich comparison
