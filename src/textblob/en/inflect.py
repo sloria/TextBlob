@@ -551,7 +551,7 @@ def pluralize(word: str, pos=NOUN, custom=None, classical=True) -> str:
     # Remove the apostrophe and any trailing -s,
     # form the plural of the resultant noun, and then append an apostrophe (dog's -> dogs').
     if word.endswith("'") or word.endswith("'s"):
-        owner = word.rstrip("'s")
+        owner = word[:-2] if word.endswith("'s") else word[:-1].removesuffix("s")
         owners = pluralize(owner, pos, custom, classical)
         if owners.endswith("s"):
             return owners + "'"

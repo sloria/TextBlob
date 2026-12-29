@@ -22,6 +22,12 @@ class InflectTestCase(TestCase):
     def bus_pluralize_test(self):
         assert pluralize("bus") == "buses"
 
+    def test_pluralize_possessive(self):
+        assert pluralize("boss's") == "bosses'"
+        assert pluralize("bus's") == "buses'"
+        assert pluralize("child's") == "children's"
+        assert pluralize("dogs'") == "dogs'"
+
     def test_pluralize_lynx(self):
         assert pluralize("lynx") == "lynxes"
 
