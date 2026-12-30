@@ -1,7 +1,9 @@
 import unittest
+from unittest.mock import Mock, patch
 
 import pytest
 
+from textblob.exceptions import MissingCorpusError
 from textblob.sentiments import (
     CONTINUOUS,
     DISCRETE,
@@ -46,6 +48,17 @@ class TestNaiveBayesAnalyzer(unittest.TestCase):
 
     def test_kind(self):
         assert self.analyzer.kind == DISCRETE
+
+    def test_retry_after_missing_corpus(self):
+        with patch("nltk.corpus.movie_reviews", Mock()) as reviews:
+            reviews.fileids.side_effect = [LookupError(), ["bad"], ["good"]]
+            reviews.words.side_effect = [["terrible"], ["great"]]
+
+            with pytest.raises(MissingCorpusError):
+                self.analyzer.analyze("great")
+
+            assert self.analyzer.analyze("great").classification == "pos"
+            assert self.analyzer.analyze("terrible").classification == "neg"
 
     @pytest.mark.slow
     def test_analyze(self):
