@@ -2,6 +2,7 @@
 
 .. versionadded:: 0.5.0
 """
+
 from collections import namedtuple
 
 import nltk
@@ -71,7 +72,6 @@ class NaiveBayesAnalyzer(BaseSentimentAnalyzer):
     @requires_nltk_corpus
     def train(self):
         """Train the Naive Bayes classifier on the movie review corpus."""
-        super().train()
         neg_ids = nltk.corpus.movie_reviews.fileids("neg")
         pos_ids = nltk.corpus.movie_reviews.fileids("pos")
         neg_feats = [
@@ -90,6 +90,7 @@ class NaiveBayesAnalyzer(BaseSentimentAnalyzer):
         ]
         train_data = neg_feats + pos_feats
         self._classifier = nltk.classify.NaiveBayesClassifier.train(train_data)
+        super().train()
 
     def analyze(self, text):
         """Return the sentiment as a named tuple of the form:
