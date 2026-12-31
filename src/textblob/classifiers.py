@@ -142,9 +142,9 @@ class BaseClassifier:
         self.format_kwargs = kwargs
         self.feature_extractor = feature_extractor
         if is_filelike(train_set):
-            self.train_set = self._read_data(train_set, format)
-        else:  # train_set is a list of tuples
-            self.train_set = train_set
+            train_set = self._read_data(train_set, format)
+        # update() extends this list. Keep the caller's training data intact.
+        self.train_set = list(train_set)
         self._word_set = _get_words_from_dataset(
             self.train_set
         )  # Keep a hidden set of unique words.
@@ -446,8 +446,8 @@ class PositiveNaiveBayesClassifier(NLTKClassifier):
         **kwargs,
     ):
         self.feature_extractor = feature_extractor
-        self.positive_set = positive_set
-        self.unlabeled_set = unlabeled_set
+        self.positive_set = list(positive_set)
+        self.unlabeled_set = list(unlabeled_set)
         self.positive_features = [self.extract_features(d) for d in self.positive_set]
         self.unlabeled_features = [self.extract_features(d) for d in self.unlabeled_set]
         self.positive_prob_prior = positive_prob_prior

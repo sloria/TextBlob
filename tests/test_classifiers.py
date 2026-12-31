@@ -175,6 +175,8 @@ class TestNaiveBayesClassifier(unittest.TestCase):
         mock_redis = mock.Mock()
         cl = NaiveBayesClassifier(mock_redis, format="redis", port=1234)
         assert cl.train_set == redis_train
+        cl.update([("Turtles live a long time", "pos")])
+        assert len(cl.train_set) == len(redis_train) + 1
 
     def test_data_with_no_available_format(self):
         mock_fp = mock.Mock()
@@ -330,6 +332,35 @@ class TestPositiveNaiveBayesClassifier(unittest.TestCase):
             repr(self.classifier)
             == f"<PositiveNaiveBayesClassifier trained on {len(self.classifier.positive_set)} labeled and {len(self.classifier.unlabeled_set)} unlabeled instances>"  # noqa: E501
         )
+
+
+@pytest.mark.parametrize("classifier", [NaiveBayesClassifier, DecisionTreeClassifier])
+def test_update_keeps_shared_training_data_separate(classifier):
+    rows = [(["sun"], "warm"), (["snow"], "cold")]
+    first = classifier(rows)
+    second = classifier(rows)
+
+    first.update([(["ice"], "cold")])
+    second.update([(["heat"], "warm")])
+
+    assert rows == [(["sun"], "warm"), (["snow"], "cold")]
+    assert first.train_set == rows + [(["ice"], "cold")]
+    assert second.train_set == rows + [(["heat"], "warm")]
+    assert len(first.train_features) == len(second.train_features) == 3
+
+
+def test_positive_update_keeps_shared_training_data_separate():
+    positive = ["sun"]
+    unlabeled = ["rain"]
+    first = PositiveNaiveBayesClassifier(positive, unlabeled)
+    second = PositiveNaiveBayesClassifier(positive, unlabeled)
+
+    first.update(new_positive_data=["heat"], new_unlabeled_data=["ice"])
+
+    assert positive == second.positive_set == ["sun"]
+    assert unlabeled == second.unlabeled_set == ["rain"]
+    assert first.positive_set == ["sun", "heat"]
+    assert first.unlabeled_set == ["rain", "ice"]
 
 
 def test_basic_extractor():
