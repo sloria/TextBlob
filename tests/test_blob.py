@@ -320,6 +320,15 @@ is managed by the non-profit Python Software Foundation."""  # noqa: E501
             tb.WordList(("am", "eating", "a", "pizza")),
         ]
 
+    def test_overlapping_ngrams_are_independent_word_lists(self):
+        blob = tb.TextBlob("We keep moving.")
+        first, second = blob.ngrams(n=2)
+        assert isinstance(first, tb.WordList)
+        assert isinstance(first[1], tb.Word)
+        first[1] = "stop"
+        assert second == ["keep", "moving"]
+        assert blob.words == ["We", "keep", "moving"]
+
     def test_clean_html(self):
         html = (
             "<b>Python</b> is a widely used "
