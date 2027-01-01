@@ -551,10 +551,9 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
         """
         if n <= 0:
             return []
-        grams = [
-            WordList(self.words[i : i + n]) for i in range(len(self.words) - n + 1)
-        ]
-        return grams
+        # Slicing a WordList already creates an independent WordList.
+        words = self.words
+        return [words[i : i + n] for i in range(len(words) - n + 1)]
 
     def correct(self):
         """Attempt to correct the spelling of a blob.
