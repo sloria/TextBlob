@@ -340,7 +340,7 @@ replacements = {
     "'ll": " 'll",
     "'re": " 're",
     "'ve": " 've",
-    "n't": " n't",
+    r"([nN])['’]([tT])\b": r" \1'\2",
 }
 
 # Handle paragraph line breaks (\n\n marks end of sentence).
@@ -372,8 +372,14 @@ def find_tokens(
             .replace("”", " ” ")
             .replace("‘", " ‘ ")
             .replace("’", " ’ ")
-            .replace("'", " ' ")
             .replace('"', ' " ')
+        )
+        # Separate quotes without splitting the negation token created above.
+        string = re.sub(
+            r"\bn't\b|'",
+            lambda match: " ' " if match[0] == "'" else match[0],
+            string,
+            flags=re.IGNORECASE,
         )
     # Collapse whitespace.
     string = re.sub("\r\n", "\n", string)

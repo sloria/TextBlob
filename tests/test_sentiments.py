@@ -27,6 +27,13 @@ class TestPatternSentiment(unittest.TestCase):
         assert p1_result.polarity == p1_result[0]
         assert p1_result.subjectivity == p1_result[1]
 
+    def test_contracted_negation(self):
+        expected = self.analyzer.analyze("It is not great")
+        assert expected.polarity < 0
+        for text in ("It isn't great", "It isn’t great", "IT ISN'T GREAT"):
+            with self.subTest(text=text):
+                assert self.analyzer.analyze(text) == expected
+
     def test_analyze_assessments(self):
         p1 = "I feel great this morning."
         n1 = "This is a terrible car."
