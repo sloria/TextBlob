@@ -445,6 +445,7 @@ class PositiveNaiveBayesClassifier(NLTKClassifier):
         positive_prob_prior=0.5,
         **kwargs,
     ):
+        self.format_kwargs = kwargs
         self.feature_extractor = feature_extractor
         self.positive_set = positive_set
         self.unlabeled_set = unlabeled_set
